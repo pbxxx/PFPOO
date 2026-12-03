@@ -10,7 +10,12 @@ de reproduções, com persistência em camadas **DTO / DAO / BO** e relatórios 
    mysql -u root -p < sql/schema.sql
    mysql -u root -p < sql/dados.sql
    ```
-3. Ajustar usuário e senha em `src/main/resources/db.properties`.
+3. Criar a configuração local a partir do exemplo e preencher os dados do MySQL:
+   ```
+   Copy-Item src/main/resources/db.properties.example src/main/resources/db.properties
+   ```
+   O arquivo `db.properties` é local e não deve ser enviado ao Git. Para importar do Spotify,
+   preencha também `spotify.clientId` e `spotify.clientSecret` nesse arquivo.
 4. Rodar o menu:
    ```
    mvn compile exec:java
