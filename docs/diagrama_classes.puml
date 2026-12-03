@@ -1,0 +1,181 @@
+@startuml
+title Plataforma de Streaming Musical - Diagrama de Classes
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam nodesep 40
+skinparam ranksep 60
+
+skinparam class {
+  BackgroundColor #FDFDFD
+  BorderColor #1DB954
+  ArrowColor #333333
+}
+
+' ===================== ENUMS =====================
+enum StatusAssinatura {
+  ATIVA
+  CANCELADA
+  EXPIRADA
+}
+
+enum PapelArtista {
+  PRINCIPAL
+  PARTICIPACAO
+}
+
+enum QualidadeAudio {
+  NORMAL
+  ALTA
+  MUITO_ALTA
+}
+
+' ===================== USUARIOS (HERANCA) =====================
+abstract class Usuario {
+  - id : int
+  - nome : String
+  - email : String
+  - dataCadastro : LocalDate
+  --
+  + {abstract} podeOuvirOffline() : boolean
+  + {abstract} getQualidadeMaxima() : QualidadeAudio
+}
+
+class UsuarioFree {
+  - limitePulosPorHora : int
+  --
+  + podeOuvirOffline() : boolean
+  + getQualidadeMaxima() : QualidadeAudio
+}
+
+class UsuarioPremium {
+  - offlineHabilitado : boolean
+  --
+  + podeOuvirOffline() : boolean
+  + getQualidadeMaxima() : QualidadeAudio
+  + getAssinaturaAtiva() : Assinatura
+}
+
+Usuario <|-- UsuarioFree
+Usuario <|-- UsuarioPremium
+
+' ===================== PLANOS E ASSINATURAS =====================
+class Plano {
+  - id : int
+  - nome : String
+  - precoMensal : double
+  - qualidadeAudio : QualidadeAudio
+  - maxDispositivos : int
+}
+
+class Assinatura {
+  - id : int
+  - dataInicio : LocalDate
+  - dataFim : LocalDate
+  - status : StatusAssinatura
+  --
+  + estaAtiva() : boolean
+  + cancelar() : void
+}
+
+UsuarioPremium "1" -- "1..*" Assinatura : possui >
+Plano "1" -- "0..*" Assinatura : define >
+
+' ===================== CATALOGO =====================
+class Artista {
+  - id : int
+  - nome : String
+  - pais : String
+  - seguidores : int
+  - spotifyId : String
+}
+
+class Album {
+  - id : int
+  - titulo : String
+  - dataLancamento : LocalDate
+  - capaUrl : String
+  - spotifyId : String
+  --
+  + getDuracaoTotalMs() : long
+  + getQtdFaixas() : int
+}
+
+class Musica {
+  - id : int
+  - titulo : String
+  - duracaoMs : int
+  - numeroFaixa : int
+  - popularidade : int
+  - explicita : boolean
+  - spotifyId : String
+  --
+  + getDuracaoFormatada() : String
+}
+
+class Genero {
+  - id : int
+  - nome : String
+}
+
+class MusicaArtista <<associacao>> {
+  - papel : PapelArtista
+}
+
+' Album compoe Musica: sem album a musica nao existe
+Album "1" *-- "1..*" Musica : contém >
+Artista "1" -- "0..*" Album : lança >
+
+Musica "1" -- "1..*" MusicaArtista
+Artista "1" -- "0..*" MusicaArtista
+(Musica, Artista) .. MusicaArtista
+
+Musica "0..*" -- "1..*" Genero : classificada em >
+Artista "0..*" -- "0..*" Genero : atua em >
+
+' ===================== PLAYLISTS =====================
+class Playlist {
+  - id : int
+  - nome : String
+  - descricao : String
+  - publica : boolean
+  - dataCriacao : LocalDate
+  --
+  + adicionarMusica(m : Musica) : void
+  + removerMusica(m : Musica) : void
+  + getDuracaoTotalMs() : long
+}
+
+class PlaylistMusica <<associacao>> {
+  - posicao : int
+  - dataAdicao : LocalDateTime
+}
+
+Usuario "1" -- "0..*" Playlist : cria >
+Playlist "1" -- "0..*" PlaylistMusica
+Musica "1" -- "0..*" PlaylistMusica
+(Playlist, Musica) .. PlaylistMusica
+
+' ===================== INTERACOES =====================
+class Reproducao {
+  - id : int
+  - dataHora : LocalDateTime
+  - segundosOuvidos : int
+  - dispositivo : String
+  --
+  + foiCompleta() : boolean
+}
+
+class Curtida {
+  - dataCurtida : LocalDateTime
+}
+
+Usuario "1" -- "0..*" Reproducao : realiza >
+Musica "1" -- "0..*" Reproducao : é ouvida em >
+
+Usuario "1" -- "0..*" Curtida : faz >
+Musica "1" -- "0..*" Curtida : recebe >
+
+Usuario "0..*" -- "0..*" Artista : segue >
+
+@enduml

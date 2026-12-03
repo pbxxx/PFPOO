@@ -1,0 +1,157 @@
+@startuml
+title Plataforma de Streaming Musical - Diagrama Entidade-Relacionamento
+
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam entity {
+  BackgroundColor #FDFDFD
+  BorderColor #1DB954
+}
+
+entity usuario {
+  * id : INT <<PK>>
+  --
+  * nome : VARCHAR(100)
+  * email : VARCHAR(120) <<UK>>
+  * data_cadastro : DATE
+  * tipo : ENUM('FREE','PREMIUM')
+  limite_pulos_hora : INT
+  offline_habilitado : BOOLEAN
+}
+
+entity plano {
+  * id : INT <<PK>>
+  --
+  * nome : VARCHAR(50) <<UK>>
+  * preco_mensal : DECIMAL(8,2)
+  * qualidade_audio : ENUM
+  * max_dispositivos : INT
+}
+
+entity assinatura {
+  * id : INT <<PK>>
+  --
+  * usuario_id : INT <<FK>>
+  * plano_id : INT <<FK>>
+  * data_inicio : DATE
+  data_fim : DATE
+  * status : ENUM
+}
+
+entity artista {
+  * id : INT <<PK>>
+  --
+  * nome : VARCHAR(120)
+  pais : VARCHAR(60)
+  * seguidores : INT
+  spotify_id : VARCHAR(30) <<UK>>
+}
+
+entity album {
+  * id : INT <<PK>>
+  --
+  * artista_id : INT <<FK>>
+  * titulo : VARCHAR(150)
+  data_lancamento : DATE
+  capa_url : VARCHAR(255)
+  spotify_id : VARCHAR(30) <<UK>>
+}
+
+entity musica {
+  * id : INT <<PK>>
+  --
+  * album_id : INT <<FK>>
+  * titulo : VARCHAR(150)
+  * duracao_ms : INT
+  * numero_faixa : INT
+  * popularidade : INT
+  * explicita : BOOLEAN
+  spotify_id : VARCHAR(30) <<UK>>
+}
+
+entity genero {
+  * id : INT <<PK>>
+  --
+  * nome : VARCHAR(60) <<UK>>
+}
+
+entity musica_artista {
+  * musica_id : INT <<PK,FK>>
+  * artista_id : INT <<PK,FK>>
+  --
+  * papel : ENUM('PRINCIPAL','PARTICIPACAO')
+}
+
+entity musica_genero {
+  * musica_id : INT <<PK,FK>>
+  * genero_id : INT <<PK,FK>>
+}
+
+entity artista_genero {
+  * artista_id : INT <<PK,FK>>
+  * genero_id : INT <<PK,FK>>
+}
+
+entity playlist {
+  * id : INT <<PK>>
+  --
+  * usuario_id : INT <<FK>>
+  * nome : VARCHAR(100)
+  descricao : VARCHAR(255)
+  * publica : BOOLEAN
+  * data_criacao : DATE
+}
+
+entity playlist_musica {
+  * playlist_id : INT <<PK,FK>>
+  * musica_id : INT <<PK,FK>>
+  --
+  * posicao : INT
+  * data_adicao : DATETIME
+}
+
+entity reproducao {
+  * id : BIGINT <<PK>>
+  --
+  * usuario_id : INT <<FK>>
+  * musica_id : INT <<FK>>
+  * data_hora : DATETIME
+  * segundos_ouvidos : INT
+  dispositivo : VARCHAR(30)
+}
+
+entity curtida {
+  * usuario_id : INT <<PK,FK>>
+  * musica_id : INT <<PK,FK>>
+  --
+  * data_curtida : DATETIME
+}
+
+entity usuario_segue_artista {
+  * usuario_id : INT <<PK,FK>>
+  * artista_id : INT <<PK,FK>>
+  --
+  * data_seguida : DATE
+}
+
+usuario   ||--o{ assinatura
+plano     ||--o{ assinatura
+artista   ||--o{ album
+album     ||--|{ musica
+musica    ||--|{ musica_artista
+artista   ||--o{ musica_artista
+musica    ||--o{ musica_genero
+genero    ||--o{ musica_genero
+artista   ||--o{ artista_genero
+genero    ||--o{ artista_genero
+usuario   ||--o{ playlist
+playlist  ||--o{ playlist_musica
+musica    ||--o{ playlist_musica
+usuario   ||--o{ reproducao
+musica    ||--o{ reproducao
+usuario   ||--o{ curtida
+musica    ||--o{ curtida
+usuario   ||--o{ usuario_segue_artista
+artista   ||--o{ usuario_segue_artista
+@enduml
