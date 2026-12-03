@@ -4,6 +4,7 @@ import br.edu.streaming.dto.LinhaRelatorioDTO;
 import br.edu.streaming.util.ConexaoDB;
 
 import java.sql.*;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -47,11 +48,34 @@ public class RelatorioDAO {
 
 
     public List<LinhaRelatorioDTO> receitaMensalPorPlano() throws SQLException {
-        return consultar("WITH RECURSIVE meses AS (" +
-                "  SELECT DATE('2026-06-01') AS d UNION ALL SELECT d + INTERVAL 1 MONTH FROM meses WHERE d < '2026-11-01') " +
+        LocalDate inicio = primeiraAssinatura();
+        if (inicio == null) return new ArrayList<>();
+        LocalDate fim = LocalDate.now().withDayOfMonth(1);
+
+        String sql = "WITH RECURSIVE meses AS (" +
+                "  SELECT ? AS d UNION ALL SELECT d + INTERVAL 1 MONTH FROM meses WHERE d < ?) " +
                 "SELECT DATE_FORMAT(m.d, '%Y-%m') AS rotulo, p.nome AS serie, SUM(p.preco_mensal) AS valor " +
                 "FROM meses m JOIN assinatura a ON a.data_inicio <= LAST_DAY(m.d) AND (a.data_fim IS NULL OR a.data_fim >= m.d) " +
-                "JOIN plano p ON p.id = a.plano_id GROUP BY rotulo, p.nome ORDER BY rotulo, p.nome", -1);
+                "JOIN plano p ON p.id = a.plano_id GROUP BY rotulo, p.nome ORDER BY rotulo, p.nome";
+        List<LinhaRelatorioDTO> lista = new ArrayList<>();
+        try (Connection c = ConexaoDB.getConexao(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setDate(1, Date.valueOf(inicio));
+            ps.setDate(2, Date.valueOf(fim));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) lista.add(new LinhaRelatorioDTO(rs.getString("rotulo"), rs.getString("serie"), rs.getDouble("valor")));
+            }
+        }
+        return lista;
+    }
+
+    private LocalDate primeiraAssinatura() throws SQLException {
+        try (Connection c = ConexaoDB.getConexao();
+             PreparedStatement ps = c.prepareStatement("SELECT MIN(data_inicio) FROM assinatura");
+             ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            Date min = rs.getDate(1);
+            return min == null ? null : min.toLocalDate().withDayOfMonth(1);
+        }
     }
 
     public List<LinhaRelatorioDTO> playlistsMaisOuvidas(int limite) throws SQLException {
