@@ -3,6 +3,8 @@ package br.edu.streaming.app;
 import br.edu.streaming.bo.*;
 import br.edu.streaming.dto.*;
 import br.edu.streaming.spotify.SpotifyImporter;
+import br.edu.streaming.spotify.SpotifyClient;
+import br.edu.streaming.spotify.SpotifyUserAuthorization;
 import br.edu.streaming.util.NegocioException;
 
 import java.nio.file.Path;
@@ -10,7 +12,7 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Scanner;
 
-/** Menu de console da aplicação. A interface só conversa com a camada BO. */
+
 public class Main {
     private static final Scanner in = new Scanner(System.in);
     private static final UsuarioBO usuarioBO = new UsuarioBO();
@@ -32,6 +34,7 @@ public class Main {
                  3) Assinar plano              9) Relatórios no console
                  4) Cancelar assinatura       10) Gerar relatorio.html (gráficos)
                  5) Buscar músicas            11) Importar catálogo do Spotify
+                 12) Importar artistas mais ouvidos do meu Spotify
                  6) Registrar reprodução       0) Sair
                 """);
             op = lerInt("Opção: ");
@@ -48,11 +51,12 @@ public class Main {
                     case 9 -> relatorios();
                     case 10 -> { Path p = Path.of("relatorio.html"); new GeradorRelatorioHTML().gerar(p); System.out.println("Gerado: " + p.toAbsolutePath()); }
                     case 11 -> importar();
+                    case 12 -> importarMaisOuvidos();
                     case 0 -> System.out.println("Até logo!");
                     default -> System.out.println("Opção inválida.");
                 }
             } catch (NegocioException e) {
-                System.out.println("⚠ " + e.getMessage());          // regra de negócio violada
+                System.out.println("⚠ " + e.getMessage());
             } catch (SQLException e) {
                 System.out.println("Erro de banco: " + e.getMessage());
             } catch (Exception e) {
@@ -117,6 +121,18 @@ public class Main {
         SpotifyImporter imp = new SpotifyImporter();
         imp.importar(nomes.isBlank() ? List.of("Djavan", "Marisa Monte", "Tim Maia", "Skank") : List.of(nomes.split("\\s*,\\s*")), 3);
         System.out.println("Importação concluída.");
+    }
+
+    private static void importarMaisOuvidos() throws Exception {
+        System.out.println("Período: 1) últimas 4 semanas  2) últimos 6 meses  3) longo prazo (~1 ano)");
+        String periodo = switch (lerTexto("Escolha (padrão 2): ")) {
+            case "1" -> "short_term";
+            case "3" -> "long_term";
+            default -> "medium_term";
+        };
+        String accessToken = SpotifyUserAuthorization.autorizar();
+        new SpotifyImporter(new SpotifyClient(accessToken)).importarMaisOuvidos(periodo, 3);
+        System.out.println("Importação dos artistas mais ouvidos concluída.");
     }
 
     private static int lerInt(String msg) {

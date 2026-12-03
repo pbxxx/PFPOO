@@ -12,7 +12,6 @@ skinparam class {
   ArrowColor #333333
 }
 
-' ===================== ENUMS =====================
 enum StatusAssinatura {
   ATIVA
   CANCELADA
@@ -30,7 +29,6 @@ enum QualidadeAudio {
   MUITO_ALTA
 }
 
-' ===================== USUARIOS (HERANCA) =====================
 abstract class Usuario {
   - id : int
   - nome : String
@@ -59,7 +57,6 @@ class UsuarioPremium {
 Usuario <|-- UsuarioFree
 Usuario <|-- UsuarioPremium
 
-' ===================== PLANOS E ASSINATURAS =====================
 class Plano {
   - id : int
   - nome : String
@@ -81,7 +78,6 @@ class Assinatura {
 UsuarioPremium "1" -- "1..*" Assinatura : possui >
 Plano "1" -- "0..*" Assinatura : define >
 
-' ===================== CATALOGO =====================
 class Artista {
   - id : int
   - nome : String
@@ -122,7 +118,6 @@ class MusicaArtista <<associacao>> {
   - papel : PapelArtista
 }
 
-' Album compoe Musica: sem album a musica nao existe
 Album "1" *-- "1..*" Musica : contém >
 Artista "1" -- "0..*" Album : lança >
 
@@ -133,7 +128,6 @@ Artista "1" -- "0..*" MusicaArtista
 Musica "0..*" -- "1..*" Genero : classificada em >
 Artista "0..*" -- "0..*" Genero : atua em >
 
-' ===================== PLAYLISTS =====================
 class Playlist {
   - id : int
   - nome : String
@@ -156,7 +150,6 @@ Playlist "1" -- "0..*" PlaylistMusica
 Musica "1" -- "0..*" PlaylistMusica
 (Playlist, Musica) .. PlaylistMusica
 
-' ===================== INTERACOES =====================
 class Reproducao {
   - id : int
   - dataHora : LocalDateTime

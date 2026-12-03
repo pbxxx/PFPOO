@@ -10,14 +10,14 @@ import br.edu.streaming.util.NegocioException;
 import java.sql.SQLException;
 import java.util.List;
 
-/** Regras do catálogo (artistas, álbuns, músicas e gêneros). Também usado pelo importador do Spotify. */
+
 public class CatalogoBO {
     private final ArtistaDAO artistaDAO = new ArtistaDAO();
     private final AlbumDAO albumDAO = new AlbumDAO();
     private final MusicaDAO musicaDAO = new MusicaDAO();
     private final GeneroDAO generoDAO = new GeneroDAO();
 
-    // ---------- artistas ----------
+
     public ArtistaDTO cadastrarArtista(ArtistaDTO a) throws SQLException, NegocioException {
         if (a.getNome() == null || a.getNome().isBlank()) throw new NegocioException("Nome do artista é obrigatório.");
         if (a.getSpotifyId() != null && artistaDAO.buscarPorSpotifyId(a.getSpotifyId()) != null)
@@ -36,7 +36,7 @@ public class CatalogoBO {
         artistaDAO.excluir(id);
     }
 
-    // ---------- álbuns ----------
+
     public AlbumDTO cadastrarAlbum(AlbumDTO a) throws SQLException, NegocioException {
         if (a.getArtista() == null || a.getArtista().getId() <= 0) throw new NegocioException("Álbum precisa de um artista já cadastrado.");
         if (a.getTitulo() == null || a.getTitulo().isBlank()) throw new NegocioException("Título do álbum é obrigatório.");
@@ -54,8 +54,8 @@ public class CatalogoBO {
     public List<AlbumDTO> listarAlbuns() throws SQLException { return albumDAO.listarTodos(); }
     public List<AlbumDTO> listarAlbunsDoArtista(int artistaId) throws SQLException { return albumDAO.listarPorArtista(artistaId); }
 
-    // ---------- músicas ----------
-    /** Cadastra a música dentro de um álbum, vincula artistas (1º = principal) e gêneros. */
+
+
     public MusicaDTO cadastrarMusica(MusicaDTO m) throws SQLException, NegocioException {
         if (m.getTitulo() == null || m.getTitulo().isBlank()) throw new NegocioException("Título da música é obrigatório.");
         if (m.getDuracaoMs() <= 0) throw new NegocioException("Duração deve ser maior que zero.");
@@ -79,7 +79,7 @@ public class CatalogoBO {
     public List<MusicaDTO> listarMusicas() throws SQLException { return musicaDAO.listarTodos(); }
     public List<MusicaDTO> musicasCurtidas(int usuarioId) throws SQLException { return musicaDAO.listarCurtidasPorUsuario(usuarioId); }
 
-    // ---------- gêneros ----------
+
     public GeneroDTO obterGenero(String nome) throws SQLException { return generoDAO.buscarOuCriar(nome.trim()); }
     public void vincularGeneroAoArtista(int artistaId, GeneroDTO g) throws SQLException { generoDAO.vincularArtista(artistaId, g.getId()); }
     public List<GeneroDTO> listarGeneros() throws SQLException { return generoDAO.listarTodos(); }

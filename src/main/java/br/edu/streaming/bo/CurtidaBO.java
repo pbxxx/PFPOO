@@ -10,7 +10,7 @@ public class CurtidaBO {
     private final UsuarioBO usuarioBO = new UsuarioBO();
     private final CatalogoBO catalogoBO = new CatalogoBO();
 
-    /** Alterna a curtida. Retorna true se passou a estar curtida, false se foi removida. */
+
     public boolean alternar(int usuarioId, int musicaId) throws SQLException, NegocioException {
         usuarioBO.buscar(usuarioId);
         catalogoBO.buscarMusica(musicaId);

@@ -9,7 +9,7 @@ import java.util.List;
 
 public class GeneroDAO {
 
-    /** Retorna o gênero existente com esse nome ou cria um novo. */
+
     public GeneroDTO buscarOuCriar(String nome) throws SQLException {
         try (Connection c = ConexaoDB.getConexao()) {
             try (PreparedStatement ps = c.prepareStatement("SELECT id, nome FROM genero WHERE nome=?")) {

@@ -40,9 +40,17 @@ public class ArtistaDAO {
         }
     }
 
-    public ArtistaDTO buscarPorId(int id) throws SQLException { return um("SELECT * FROM artista WHERE id=?", id, null); }
-    public ArtistaDTO buscarPorSpotifyId(String sid) throws SQLException { return um("SELECT * FROM artista WHERE spotify_id=?", 0, sid); }
-    public ArtistaDTO buscarPorNomeExato(String nome) throws SQLException { return um("SELECT * FROM artista WHERE nome=?", 0, nome); }
+    public ArtistaDTO buscarPorId(int id) throws SQLException {
+        return um("SELECT * FROM artista WHERE id=?", ps -> ps.setInt(1, id));
+    }
+
+    public ArtistaDTO buscarPorSpotifyId(String sid) throws SQLException {
+        return um("SELECT * FROM artista WHERE spotify_id=?", ps -> ps.setString(1, sid));
+    }
+
+    public ArtistaDTO buscarPorNomeExato(String nome) throws SQLException {
+        return um("SELECT * FROM artista WHERE nome=?", ps -> ps.setString(1, nome));
+    }
 
     public List<ArtistaDTO> buscarPorNome(String trecho) throws SQLException {
         List<ArtistaDTO> lista = new ArrayList<>();
@@ -62,9 +70,9 @@ public class ArtistaDAO {
         return lista;
     }
 
-    private ArtistaDTO um(String sql, int id, String texto) throws SQLException {
+    private ArtistaDTO um(String sql, PreparedStatementBinder binder) throws SQLException {
         try (Connection c = ConexaoDB.getConexao(); PreparedStatement ps = c.prepareStatement(sql)) {
-            if (texto == null) ps.setInt(1, id); else ps.setString(1, texto);
+            binder.bind(ps);
             try (ResultSet rs = ps.executeQuery()) { return rs.next() ? mapear(rs) : null; }
         }
     }

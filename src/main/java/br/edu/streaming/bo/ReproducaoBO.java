@@ -14,7 +14,7 @@ public class ReproducaoBO {
     private final UsuarioBO usuarioBO = new UsuarioBO();
     private final CatalogoBO catalogoBO = new CatalogoBO();
 
-    /** Registra uma reprodução. Os segundos ouvidos não podem passar da duração da música. */
+
     public ReproducaoDTO registrar(int usuarioId, int musicaId, int segundosOuvidos, String dispositivo) throws SQLException, NegocioException {
         usuarioBO.buscar(usuarioId);
         MusicaDTO m = catalogoBO.buscarMusica(musicaId);

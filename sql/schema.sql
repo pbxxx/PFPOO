@@ -1,11 +1,11 @@
--- =====================================================
---  Plataforma de Streaming Musical - Esquema (MySQL 8)
--- =====================================================
+
+
+
 DROP DATABASE IF EXISTS streaming_musical;
 CREATE DATABASE streaming_musical CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE streaming_musical;
 
--- Herança Usuario -> UsuarioFree / UsuarioPremium: tabela única (coluna "tipo")
+
 CREATE TABLE usuario (
   id                 INT AUTO_INCREMENT PRIMARY KEY,
   nome               VARCHAR(100) NOT NULL,
@@ -58,7 +58,7 @@ CREATE TABLE album (
   FOREIGN KEY (artista_id) REFERENCES artista(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- Composição: a música não existe sem o álbum
+
 CREATE TABLE musica (
   id            INT AUTO_INCREMENT PRIMARY KEY,
   album_id      INT NOT NULL,

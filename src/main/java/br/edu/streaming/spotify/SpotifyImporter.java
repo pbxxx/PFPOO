@@ -10,7 +10,7 @@ import com.google.gson.JsonObject;
 import java.time.LocalDate;
 import java.util.*;
 
-/** Popula o catálogo (artistas, álbuns, músicas, gêneros) a partir da API do Spotify, gravando via BO -> DAO. */
+
 public class SpotifyImporter {
     private final SpotifyClient client;
     private final CatalogoBO bo = new CatalogoBO();
@@ -23,6 +23,10 @@ public class SpotifyImporter {
         this.client = new SpotifyClient(id, secret);
     }
 
+    public SpotifyImporter(SpotifyClient client) {
+        this.client = Objects.requireNonNull(client);
+    }
+
     public static void main(String[] args) throws Exception {
         List<String> nomes = args.length > 0 ? Arrays.asList(args)
                 : List.of("Djavan", "Marisa Monte", "Tim Maia", "Skank", "Charlie Brown Jr.", "Anitta");
@@ -33,19 +37,34 @@ public class SpotifyImporter {
         for (String nome : nomesArtistas) {
             JsonObject a = client.buscarArtista(nome);
             if (a == null) { System.out.println("Não encontrado no Spotify: " + nome); continue; }
-            ArtistaDTO artista = obterOuCriarArtista(a);
-            List<GeneroDTO> generos = generosDe(a, artista);
-            System.out.println("Artista: " + artista.getNome());
+            importarArtista(a, maxAlbunsPorArtista);
+        }
+    }
 
-            Set<String> titulosVistos = new HashSet<>();
-            int importados = 0;
-            for (JsonElement el : client.albunsDoArtista(str(a, "id"))) {
-                if (importados >= maxAlbunsPorArtista) break;
-                JsonObject alb = el.getAsJsonObject();
-                if (!titulosVistos.add(str(alb, "name").toLowerCase())) continue;   // ignora edições repetidas
-                importarAlbum(alb, artista, generos);
-                importados++;
-            }
+    public void importarMaisOuvidos(String periodo, int maxAlbunsPorArtista) throws Exception {
+        JsonArray artistas = client.artistasMaisOuvidos(periodo);
+        if (artistas.isEmpty()) {
+            System.out.println("O Spotify não retornou artistas para esse período.");
+            return;
+        }
+        for (JsonElement element : artistas) {
+            importarArtista(element.getAsJsonObject(), maxAlbunsPorArtista);
+        }
+    }
+
+    private void importarArtista(JsonObject artistaSpotify, int maxAlbunsPorArtista) throws Exception {
+        ArtistaDTO artista = obterOuCriarArtista(artistaSpotify);
+        List<GeneroDTO> generos = generosDe(artistaSpotify, artista);
+        System.out.println("Artista: " + artista.getNome());
+
+        Set<String> titulosVistos = new HashSet<>();
+        int importados = 0;
+        for (JsonElement element : client.albunsDoArtista(str(artistaSpotify, "id"))) {
+            if (importados >= maxAlbunsPorArtista) break;
+            JsonObject album = element.getAsJsonObject();
+            if (!titulosVistos.add(str(album, "name").toLowerCase())) continue;
+            importarAlbum(album, artista, generos);
+            importados++;
         }
     }
 
@@ -69,10 +88,10 @@ public class SpotifyImporter {
             m.setDuracaoMs(f.get("duration_ms").getAsInt());
             m.setNumeroFaixa(f.get("track_number").getAsInt());
             m.setExplicita(f.has("explicit") && f.get("explicit").getAsBoolean());
-            m.setPopularidade(f.has("popularity") ? f.get("popularity").getAsInt() : 0); // campo removido em dev mode
+            m.setPopularidade(f.has("popularity") ? f.get("popularity").getAsInt() : 0);
             m.setSpotifyId(str(f, "id"));
-            m.getArtistas().add(artista);                                   // o artista do álbum é o principal
-            for (JsonElement ae : f.getAsJsonArray("artists")) {            // demais = participações
+            m.getArtistas().add(artista);
+            for (JsonElement ae : f.getAsJsonArray("artists")) {
                 JsonObject ao = ae.getAsJsonObject();
                 if (str(ao, "id").equals(artista.getSpotifyId())) continue;
                 ArtistaDTO outro = obterOuCriarArtista(ao);
@@ -95,7 +114,7 @@ public class SpotifyImporter {
 
     private List<GeneroDTO> generosDe(JsonObject a, ArtistaDTO artista) throws Exception {
         List<GeneroDTO> lista = new ArrayList<>();
-        if (a.has("genres")) {                                              // pode vir vazio/ausente
+        if (a.has("genres")) {
             for (JsonElement g : a.getAsJsonArray("genres")) {
                 GeneroDTO gd = bo.obterGenero(g.getAsString());
                 bo.vincularGeneroAoArtista(artista.getId(), gd);
@@ -107,7 +126,7 @@ public class SpotifyImporter {
 
     private static String str(JsonObject o, String chave) { return o.has(chave) && !o.get(chave).isJsonNull() ? o.get(chave).getAsString() : null; }
 
-    /** release_date pode ser "2020", "2020-03" ou "2020-03-27". */
+
     private static LocalDate parseData(String s) {
         if (s == null) return null;
         String[] p = s.split("-");

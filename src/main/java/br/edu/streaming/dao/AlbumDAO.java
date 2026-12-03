@@ -27,36 +27,40 @@ public class AlbumDAO {
     public void excluir(int id) throws SQLException {
         try (Connection c = ConexaoDB.getConexao(); PreparedStatement ps = c.prepareStatement("DELETE FROM album WHERE id=?")) {
             ps.setInt(1, id);
-            ps.executeUpdate(); // ON DELETE CASCADE remove as músicas (composição)
+            ps.executeUpdate();
         }
     }
 
-    /** Busca o álbum já com suas músicas (composição). */
+
     public AlbumDTO buscarPorId(int id) throws SQLException {
-        AlbumDTO a = um("SELECT * FROM album WHERE id=?", id, null);
+        AlbumDTO a = um("SELECT * FROM album WHERE id=?", ps -> ps.setInt(1, id));
         if (a != null) a.setMusicas(musicaDAO.listarPorAlbum(a.getId()));
         return a;
     }
 
-    public AlbumDTO buscarPorSpotifyId(String sid) throws SQLException { return um("SELECT * FROM album WHERE spotify_id=?", 0, sid); }
-
-    public List<AlbumDTO> listarPorArtista(int artistaId) throws SQLException {
-        return lista("SELECT * FROM album WHERE artista_id=? ORDER BY data_lancamento", artistaId);
+    public AlbumDTO buscarPorSpotifyId(String sid) throws SQLException {
+        return um("SELECT * FROM album WHERE spotify_id=?", ps -> ps.setString(1, sid));
     }
 
-    public List<AlbumDTO> listarTodos() throws SQLException { return lista("SELECT * FROM album ORDER BY titulo", -1); }
+    public List<AlbumDTO> listarPorArtista(int artistaId) throws SQLException {
+        return lista("SELECT * FROM album WHERE artista_id=? ORDER BY data_lancamento", ps -> ps.setInt(1, artistaId));
+    }
 
-    private AlbumDTO um(String sql, int id, String texto) throws SQLException {
+    public List<AlbumDTO> listarTodos() throws SQLException {
+        return lista("SELECT * FROM album ORDER BY titulo", ps -> { });
+    }
+
+    private AlbumDTO um(String sql, PreparedStatementBinder binder) throws SQLException {
         try (Connection c = ConexaoDB.getConexao(); PreparedStatement ps = c.prepareStatement(sql)) {
-            if (texto == null) ps.setInt(1, id); else ps.setString(1, texto);
+            binder.bind(ps);
             try (ResultSet rs = ps.executeQuery()) { return rs.next() ? mapear(rs) : null; }
         }
     }
 
-    private List<AlbumDTO> lista(String sql, int param) throws SQLException {
+    private List<AlbumDTO> lista(String sql, PreparedStatementBinder binder) throws SQLException {
         List<AlbumDTO> lista = new ArrayList<>();
         try (Connection c = ConexaoDB.getConexao(); PreparedStatement ps = c.prepareStatement(sql)) {
-            if (param >= 0) ps.setInt(1, param);
+            binder.bind(ps);
             try (ResultSet rs = ps.executeQuery()) { while (rs.next()) lista.add(mapear(rs)); }
         }
         return lista;

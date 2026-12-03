@@ -40,7 +40,7 @@ public class PlanoDAO {
 
     static PlanoDTO mapear(ResultSet rs) throws SQLException { return mapear(rs, ""); }
 
-    /** Usado também por AssinaturaDAO (JOIN), cujas colunas do plano vêm com prefixo (ex.: "pl_"). */
+
     static PlanoDTO mapear(ResultSet rs, String prefixo) throws SQLException {
         PlanoDTO p = new PlanoDTO();
         p.setId(rs.getInt(prefixo + "id"));

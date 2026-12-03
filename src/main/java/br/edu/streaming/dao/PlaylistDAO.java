@@ -51,7 +51,7 @@ public class PlaylistDAO {
         return consultar("SELECT * FROM playlist WHERE usuario_id=? ORDER BY nome", usuarioId);
     }
 
-    // ---------- classe de associação PlaylistMusica ----------
+
     public void adicionarMusica(int playlistId, int musicaId, int posicao) throws SQLException {
         String sql = "INSERT INTO playlist_musica (playlist_id, musica_id, posicao, data_adicao) VALUES (?,?,?,?)";
         try (Connection c = ConexaoDB.getConexao(); PreparedStatement ps = c.prepareStatement(sql)) {

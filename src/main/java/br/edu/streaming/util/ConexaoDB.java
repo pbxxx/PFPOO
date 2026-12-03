@@ -6,7 +6,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
-/** Fábrica de conexões JDBC. Lê db.properties do classpath. */
+
 public class ConexaoDB {
     private static final Properties PROPS = new Properties();
 

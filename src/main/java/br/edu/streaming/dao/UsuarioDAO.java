@@ -7,7 +7,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Acesso a dados de Usuario. Herança mapeada em tabela única (coluna "tipo"). */
+
 public class UsuarioDAO {
 
     public int inserir(UsuarioDTO u) throws SQLException {
@@ -58,7 +58,7 @@ public class UsuarioDAO {
         return lista;
     }
 
-    // ---------- auxiliares ----------
+
     private UsuarioDTO buscarUm(String sql, String param) throws SQLException {
         try (Connection c = ConexaoDB.getConexao(); PreparedStatement ps = c.prepareStatement(sql)) {
             if (sql.contains("id=?")) ps.setInt(1, Integer.parseInt(param)); else ps.setString(1, param);
@@ -82,7 +82,7 @@ public class UsuarioDAO {
         }
     }
 
-    /** Decide qual subclasse instanciar a partir da coluna "tipo". */
+
     private UsuarioDTO mapear(ResultSet rs) throws SQLException {
         UsuarioDTO u;
         if ("PREMIUM".equals(rs.getString("tipo"))) {

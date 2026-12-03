@@ -9,7 +9,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Regras de negócio de Usuario: validações e mudança de tipo (Free -> Premium). */
+
 public class UsuarioBO {
     private final UsuarioDAO dao = new UsuarioDAO();
     private final AssinaturaDAO assinaturaDAO = new AssinaturaDAO();
@@ -18,7 +18,7 @@ public class UsuarioBO {
         if (nome == null || nome.trim().length() < 3) throw new NegocioException("Nome deve ter ao menos 3 caracteres.");
         if (email == null || !email.matches("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$")) throw new NegocioException("E-mail inválido.");
         if (dao.buscarPorEmail(email) != null) throw new NegocioException("Já existe usuário com este e-mail.");
-        UsuarioFreeDTO u = new UsuarioFreeDTO();           // todo cadastro novo começa no plano gratuito
+        UsuarioFreeDTO u = new UsuarioFreeDTO();
         u.setNome(nome.trim());
         u.setEmail(email.trim().toLowerCase());
         u.setDataCadastro(LocalDate.now());
@@ -35,7 +35,7 @@ public class UsuarioBO {
 
     public List<UsuarioDTO> listar() throws SQLException { return dao.listarTodos(); }
 
-    /** Converte o usuário em Premium (mantém o id; o tipo muda na mesma linha). */
+
     public UsuarioPremiumDTO promoverParaPremium(UsuarioDTO atual) throws SQLException {
         UsuarioPremiumDTO p = new UsuarioPremiumDTO();
         p.setId(atual.getId());
@@ -46,7 +46,7 @@ public class UsuarioBO {
         return p;
     }
 
-    /** Volta para Free (usado quando a assinatura é cancelada e o usuário não tem outra ativa). */
+
     public void rebaixarParaFree(UsuarioDTO atual) throws SQLException {
         UsuarioFreeDTO f = new UsuarioFreeDTO();
         f.setId(atual.getId());

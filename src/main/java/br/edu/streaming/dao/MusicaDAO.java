@@ -31,7 +31,7 @@ public class MusicaDAO {
         }
     }
 
-    /** Associação N:N Musica-Artista (classe de associação com o atributo "papel"). */
+
     public void vincularArtista(int musicaId, int artistaId, String papel) throws SQLException {
         try (Connection c = ConexaoDB.getConexao();
              PreparedStatement ps = c.prepareStatement("INSERT IGNORE INTO musica_artista (musica_id, artista_id, papel) VALUES (?,?,?)")) {
@@ -74,13 +74,11 @@ public class MusicaDAO {
         return consultar("SELECT * FROM musica ORDER BY titulo", ps -> { });
     }
 
-    // ---------- auxiliares ----------
-    private interface Param { void set(PreparedStatement ps) throws SQLException; }
 
-    private List<MusicaDTO> consultar(String sql, Param param) throws SQLException {
+    private List<MusicaDTO> consultar(String sql, PreparedStatementBinder binder) throws SQLException {
         List<MusicaDTO> lista = new ArrayList<>();
         try (Connection c = ConexaoDB.getConexao(); PreparedStatement ps = c.prepareStatement(sql)) {
-            param.set(ps);
+            binder.bind(ps);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     MusicaDTO m = new MusicaDTO();

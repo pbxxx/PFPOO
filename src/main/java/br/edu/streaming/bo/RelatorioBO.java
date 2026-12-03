@@ -6,7 +6,7 @@ import br.edu.streaming.dto.LinhaRelatorioDTO;
 import java.sql.SQLException;
 import java.util.List;
 
-/** Camada de negócio dos relatórios (delega ao RelatorioDAO e formata para o console). */
+
 public class RelatorioBO {
     private final RelatorioDAO dao = new RelatorioDAO();
 
@@ -21,7 +21,7 @@ public class RelatorioBO {
     public List<LinhaRelatorioDTO> usuariosPorTipo() throws SQLException { return dao.usuariosPorTipo(); }
     public List<LinhaRelatorioDTO> porDispositivo() throws SQLException { return dao.reproducoesPorDispositivo(); }
 
-    /** Tabela de texto simples com barras ASCII proporcionais ao valor. */
+
     public String formatar(String titulo, List<LinhaRelatorioDTO> linhas, String unidade) {
         StringBuilder sb = new StringBuilder("\n=== ").append(titulo).append(" ===\n");
         double max = linhas.stream().mapToDouble(LinhaRelatorioDTO::getValor).max().orElse(1);

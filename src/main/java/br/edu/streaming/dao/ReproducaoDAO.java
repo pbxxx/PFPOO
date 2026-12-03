@@ -22,7 +22,7 @@ public class ReproducaoDAO {
         }
     }
 
-    /** Últimas reproduções de um usuário (mais recentes primeiro). */
+
     public List<ReproducaoDTO> listarPorUsuario(int usuarioId, int limite) throws SQLException {
         List<ReproducaoDTO> lista = new ArrayList<>();
         String sql = "SELECT * FROM reproducao WHERE usuario_id=? ORDER BY data_hora DESC LIMIT ?";

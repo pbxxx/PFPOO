@@ -7,7 +7,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Consultas agregadas usadas nos relatórios e gráficos. */
+
 public class RelatorioDAO {
 
     public List<LinhaRelatorioDTO> topMusicas(int limite) throws SQLException {
@@ -16,7 +16,7 @@ public class RelatorioDAO {
                 "JOIN artista ar ON ar.id = al.artista_id GROUP BY m.id, ar.nome, m.titulo ORDER BY valor DESC LIMIT ?", limite);
     }
 
-    /** Conta reproduções de todos os artistas da faixa (principal e participações). */
+
     public List<LinhaRelatorioDTO> topArtistas(int limite) throws SQLException {
         return consultar("SELECT a.nome AS rotulo, NULL AS serie, COUNT(*) AS valor FROM reproducao r " +
                 "JOIN musica_artista ma ON ma.musica_id = r.musica_id JOIN artista a ON a.id = ma.artista_id " +
@@ -39,13 +39,13 @@ public class RelatorioDAO {
                 "FROM reproducao GROUP BY rotulo ORDER BY rotulo", -1);
     }
 
-    /** Horas escutadas por usuário (soma dos segundos / 3600). */
+
     public List<LinhaRelatorioDTO> tempoEscutaPorUsuario(int limite) throws SQLException {
         return consultar("SELECT u.nome AS rotulo, NULL AS serie, ROUND(SUM(r.segundos_ouvidos)/3600, 2) AS valor " +
                 "FROM reproducao r JOIN usuario u ON u.id = r.usuario_id GROUP BY u.id, u.nome ORDER BY valor DESC LIMIT ?", limite);
     }
 
-    /** Receita mensal por plano: assinaturas vigentes em cada mês x preço do plano. */
+
     public List<LinhaRelatorioDTO> receitaMensalPorPlano() throws SQLException {
         return consultar("WITH RECURSIVE meses AS (" +
                 "  SELECT DATE('2026-06-01') AS d UNION ALL SELECT d + INTERVAL 1 MONTH FROM meses WHERE d < '2026-11-01') " +

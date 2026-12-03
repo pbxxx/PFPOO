@@ -11,7 +11,7 @@ public class PlaylistDTO {
     private String descricao;
     private boolean publica;
     private LocalDate dataCriacao;
-    private List<MusicaDTO> musicas = new ArrayList<>(); // ordenadas por posição
+    private List<MusicaDTO> musicas = new ArrayList<>();
 
     public long getDuracaoTotalMs() { return musicas.stream().mapToLong(MusicaDTO::getDuracaoMs).sum(); }
 

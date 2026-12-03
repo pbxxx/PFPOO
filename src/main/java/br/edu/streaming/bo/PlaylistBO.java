@@ -36,7 +36,7 @@ public class PlaylistBO {
 
     public List<PlaylistDTO> listarDoUsuario(int usuarioId) throws SQLException { return dao.listarPorUsuario(usuarioId); }
 
-    /** Regras: sem duplicata, posição = última + 1, usuário Free limitado a 50 faixas. */
+
     public void adicionarMusica(int playlistId, int musicaId) throws SQLException, NegocioException {
         PlaylistDTO p = buscar(playlistId);
         catalogoBO.buscarMusica(musicaId);

@@ -10,7 +10,7 @@ import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.*;
 
-/** Gera relatorio.html com gráficos (Chart.js via CDN) a partir dos dados do banco. */
+
 public class GeradorRelatorioHTML {
     private final RelatorioBO bo = new RelatorioBO();
     private final StringBuilder cards = new StringBuilder();
@@ -59,7 +59,7 @@ public class GeradorRelatorioHTML {
 
     private String kpi(String rotulo, String valor) { return "<div class=\"kpi\">" + rotulo + "<b>" + valor + "</b></div>"; }
 
-    // ---------- construção dos gráficos ----------
+
     private record Dados(List<String> rotulos, Map<String, List<Double>> series) { }
 
     private Dados simples(List<LinhaRelatorioDTO> linhas, String nomeSerie) {

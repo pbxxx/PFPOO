@@ -2,7 +2,7 @@ package br.edu.streaming.dto;
 
 public class UsuarioPremiumDTO extends UsuarioDTO {
     private boolean offlineHabilitado = true;
-    private AssinaturaDTO assinaturaAtiva; // preenchida pelo BO quando necessário
+    private AssinaturaDTO assinaturaAtiva;
 
     @Override public boolean podeOuvirOffline() { return offlineHabilitado; }
     @Override public QualidadeAudio getQualidadeMaxima() {

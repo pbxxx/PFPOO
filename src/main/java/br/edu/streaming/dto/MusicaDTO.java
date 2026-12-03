@@ -12,7 +12,7 @@ public class MusicaDTO {
     private int popularidade;
     private boolean explicita;
     private String spotifyId;
-    private List<ArtistaDTO> artistas = new ArrayList<>();     // principal + participações
+    private List<ArtistaDTO> artistas = new ArrayList<>();
     private List<GeneroDTO> generos = new ArrayList<>();
 
     public String getDuracaoFormatada() {

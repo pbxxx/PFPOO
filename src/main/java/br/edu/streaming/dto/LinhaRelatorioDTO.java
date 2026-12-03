@@ -1,6 +1,6 @@
 package br.edu.streaming.dto;
 
-/** Linha genérica de relatório: rótulo (eixo X), série opcional e valor (eixo Y). */
+
 public class LinhaRelatorioDTO {
     private final String rotulo;
     private final String serie;

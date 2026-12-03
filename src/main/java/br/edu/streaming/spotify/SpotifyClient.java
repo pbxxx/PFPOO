@@ -1,9 +1,5 @@
 package br.edu.streaming.spotify;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -12,22 +8,39 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.Set;
 
-/**
- * Cliente mínimo da Web API do Spotify (Client Credentials Flow).
- * Atenção: desde fev/2026 apps em Development Mode têm restrições (ex.: search retorna no máx. 10 itens,
- * campos como popularity foram removidos e o dono do app precisa de conta Premium). O código trata campos ausentes.
- */
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+
+
+
+
+
 public class SpotifyClient {
     private static final String API = "https://api.spotify.com/v1";
     private final HttpClient http = HttpClient.newHttpClient();
     private final String clientId;
     private final String clientSecret;
+    private final boolean userAuthorized;
     private String token;
 
     public SpotifyClient(String clientId, String clientSecret) {
         this.clientId = clientId;
         this.clientSecret = clientSecret;
+        this.userAuthorized = false;
+    }
+
+    public SpotifyClient(String userAccessToken) {
+        if (userAccessToken == null || userAccessToken.isBlank()) {
+            throw new IllegalArgumentException("Token de acesso do usuário é obrigatório.");
+        }
+        this.clientId = null;
+        this.clientSecret = null;
+        this.token = userAccessToken;
+        this.userAuthorized = true;
     }
 
     private void autenticar() throws IOException, InterruptedException {
@@ -48,8 +61,12 @@ public class SpotifyClient {
             HttpRequest req = HttpRequest.newBuilder(URI.create(API + caminho)).header("Authorization", "Bearer " + token).GET().build();
             HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString());
             if (resp.statusCode() == 200) return JsonParser.parseString(resp.body()).getAsJsonObject();
-            if (resp.statusCode() == 401) { autenticar(); continue; }
-            if (resp.statusCode() == 429) {   // limite de requisições: espera o tempo pedido
+            if (resp.statusCode() == 401) {
+                if (userAuthorized) throw new IOException("Token Spotify expirou; autorize o usuário novamente.");
+                autenticar();
+                continue;
+            }
+            if (resp.statusCode() == 429) {
                 long espera = resp.headers().firstValueAsLong("Retry-After").orElse(2);
                 Thread.sleep((espera + 1) * 1000);
                 continue;
@@ -59,15 +76,22 @@ public class SpotifyClient {
         throw new IOException("Spotify: muitas tentativas em " + caminho);
     }
 
-    /** Primeiro artista encontrado pelo nome (ou null). */
+
     public JsonObject buscarArtista(String nome) throws IOException, InterruptedException {
         String q = URLEncoder.encode(nome, StandardCharsets.UTF_8);
         JsonArray itens = get("/search?type=artist&limit=5&q=" + q).getAsJsonObject("artists").getAsJsonArray("items");
         return itens.isEmpty() ? null : itens.get(0).getAsJsonObject();
     }
 
+    public JsonArray artistasMaisOuvidos(String periodo) throws IOException, InterruptedException {
+        if (!Set.of("short_term", "medium_term", "long_term").contains(periodo)) {
+            throw new IllegalArgumentException("Período deve ser short_term, medium_term ou long_term.");
+        }
+        return get("/me/top/artists?time_range=" + periodo + "&limit=50").getAsJsonArray("items");
+    }
+
     public JsonArray albunsDoArtista(String artistaId) throws IOException, InterruptedException {
-        return get("/artists/" + artistaId + "/albums?include_groups=album&limit=20").getAsJsonArray("items");
+        return get("/artists/" + artistaId + "/albums?include_groups=album&limit=10").getAsJsonArray("items");
     }
 
     public JsonArray faixasDoAlbum(String albumId) throws IOException, InterruptedException {

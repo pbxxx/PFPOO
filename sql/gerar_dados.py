@@ -1,17 +1,13 @@
-#!/usr/bin/env python3
-"""Gera sql/dados.sql (carga inicial). Semente fixa -> resultado reproduzível.
-Uso: python3 sql/gerar_dados.py > sql/dados.sql
-Durações e datas de lançamento do catálogo são aproximadas/ilustrativas;
-o SpotifyImporter traz os dados reais pela API."""
+
 import random, datetime as dt, math
 random.seed(2026)
 q = lambda s: "NULL" if s is None else "'" + str(s).replace("\\", "\\\\").replace("'", "''") + "'"
 b = lambda v: "TRUE" if v else "FALSE"
 
-# ---------- catálogo ----------
+
 GENEROS = ["Rock","Hard Rock","Pop","R&B","Soul","Eletrônica","Pop Rock","Rock Alternativo",
            "Grunge","Rock Progressivo","Rock Brasileiro","Hip Hop"]
-ARTISTAS = {  # nome: (país, seguidores, gêneros)
+ARTISTAS = {
  "Queen":("Reino Unido",50000000,["Rock","Hard Rock"]),
  "Michael Jackson":("Estados Unidos",45000000,["Pop","R&B"]),
  "Legião Urbana":("Brasil",9000000,["Rock Brasileiro","Pop Rock"]),
@@ -27,7 +23,7 @@ ARTISTAS = {  # nome: (país, seguidores, gêneros)
  "Kendrick Lamar":("Estados Unidos",30000000,["Hip Hop"]),
  "Julian Casablancas":("Estados Unidos",1500000,["Rock Alternativo"]),
 }
-# (artista, álbum, data, [(faixa, [participações])])
+
 ALBUNS = [
  ("Queen","A Night at the Opera","1975-11-21",[("Death on Two Legs",[]),("'39",[]),("You're My Best Friend",[]),("Love of My Life",[]),("Bohemian Rhapsody",[])]),
  ("Queen","News of the World","1977-10-28",[("We Will Rock You",[]),("We Are the Champions",[]),("Sheer Heart Attack",[]),("Spread Your Wings",[]),("My Melancholy Blues",[])]),
@@ -62,7 +58,7 @@ ins("artista",["id","nome","pais","seguidores"],[[str(aid[n]),q(n),q(p),str(s)] 
 ins("artista_genero",["artista_id","genero_id"],[[str(aid[n]),str(gid[g])] for n,(_,_,gs) in ARTISTAS.items() for g in gs])
 
 albuns, musicas, m_art, m_gen = [], [], [], []
-musica_info = {}  # id -> (duracao_ms, peso)
+musica_info = {}
 mid = 0
 for ai,(art,tit,data,faixas) in enumerate(ALBUNS, start=1):
     albuns.append([str(ai),str(aid[art]),q(tit),q(data)])
@@ -81,12 +77,12 @@ ins("musica_artista",["musica_id","artista_id","papel"],m_art)
 ins("musica_genero",["musica_id","genero_id"],m_gen)
 NM = mid; NA = len(ARTISTAS)
 
-# ---------- planos ----------
+
 PLANOS = [("Individual",21.90,"ALTA",1),("Duo",27.90,"ALTA",2),("Família",34.90,"MUITO_ALTA",6),("Estudante",11.90,"ALTA",1)]
 ins("plano",["id","nome","preco_mensal","qualidade_audio","max_dispositivos"],
     [[str(i),q(n),f"{p:.2f}",q(qa),str(md)] for i,(n,p,qa,md) in enumerate(PLANOS,1)])
 
-# ---------- usuários ----------
+
 NOMES = "Ana Bruno Carla Diego Elisa Felipe Gabriela Henrique Isabela João Karina Lucas Mariana Nicolas Olivia Pedro Rafaela Samuel Tatiane Vinícius Amanda Bernardo Camila Daniel Eduarda Fábio Giovana Heitor".split()
 SOBR = "Silva Souza Oliveira Santos Pereira Costa Rodrigues Almeida Nascimento Lima Araújo Ribeiro Carvalho Gomes Martins Rocha Dias Teixeira Moreira Cardoso".split()
 import unicodedata
@@ -104,7 +100,7 @@ for i in range(1,NU+1):
                      "NULL" if prem else "6", b(random.random()<0.8) if prem else "NULL"])
 ins("usuario",["id","nome","email","data_cadastro","tipo","limite_pulos_hora","offline_habilitado"],usuarios)
 
-# ---------- assinaturas (só premium; 20% trocaram de plano: 1ª cancelada + nova ativa) ----------
+
 ass=[]; k=0
 for u in range(1,NU+1):
     if tipo[u]!="PREMIUM": continue
@@ -118,7 +114,7 @@ for u in range(1,NU+1):
         k+=1; ass.append([str(k),str(u),str(random.choice([1,1,1,2,3,4])),q(ini),"NULL",q("ATIVA")])
 ins("assinatura",["id","usuario_id","plano_id","data_inicio","data_fim","status"],ass)
 
-# ---------- reproduções ----------
+
 FIM = dt.datetime(2026,11,26,23,59); INI = dt.datetime(2026,5,1)
 HORAS=[1,1,1,1,1,2,3,4,4,3,3,4,5,4,4,4,5,6,8,9,10,10,8,4]
 DISP=["Celular","Celular","Celular","Computador","Computador","Smart TV","Caixa de som","Carro"]
@@ -138,19 +134,19 @@ rep.sort()
 ins("reproducao",["usuario_id","musica_id","data_hora","segundos_ouvidos","dispositivo"],
     [[str(u),str(m),q(d.strftime("%Y-%m-%d %H:%M:%S")),str(s),q(dv)] for d,u,m,s,dv in rep])
 
-# ---------- curtidas ----------
+
 cur=set()
 while len(cur)<350: cur.add((random.choices(us,pU)[0],random.choices(ids,pM)[0]))
 ins("curtida",["usuario_id","musica_id","data_curtida"],
     [[str(u),str(m),q((max(INI,dt.datetime.combine(cadastro[u],dt.time()))+dt.timedelta(days=random.randint(0,60),hours=random.randint(0,23))).strftime("%Y-%m-%d %H:%M:%S"))] for u,m in sorted(cur)])
 
-# ---------- seguidores de artistas ----------
+
 seg=set()
 while len(seg)<130: seg.add((random.choice(us),random.randint(1,NA-3)))
 ins("usuario_segue_artista",["usuario_id","artista_id","data_seguida"],
     [[str(u),str(a),q((cadastro[u]+dt.timedelta(days=random.randint(0,40))).isoformat())] for u,a in sorted(seg)])
 
-# ---------- playlists ----------
+
 PL=["Treino pesado","Estudar com foco","Rock clássico","Road trip","Domingo tranquilo","Festa em casa","Anos 80","Pop do momento",
     "Para dormir","Churrasco","Trabalhando","Nostalgia","Madrugada","Sexta à noite","Banho cantado","Rock nacional","Eletrônica","Só as melhores",
     "Viagem de carro","Café da manhã","Foco total","Relax","Hits","Favoritas do ano","Mix variado","Pós-balada","Corrida","Cantar junto"]

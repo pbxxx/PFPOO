@@ -16,7 +16,7 @@ public class AssinaturaBO {
 
     public List<PlanoDTO> listarPlanos() throws SQLException { return planoDAO.listarTodos(); }
 
-    /** Assina um plano: usuário vira Premium e ganha uma assinatura ATIVA. Só pode haver uma ativa por usuário. */
+
     public AssinaturaDTO assinar(int usuarioId, int planoId) throws SQLException, NegocioException {
         UsuarioDTO u = usuarioBO.buscar(usuarioId);
         PlanoDTO plano = planoDAO.buscarPorId(planoId);

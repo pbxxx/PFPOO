@@ -11,7 +11,7 @@ public class AlbumDTO {
     private LocalDate dataLancamento;
     private String capaUrl;
     private String spotifyId;
-    private List<MusicaDTO> musicas = new ArrayList<>(); // composição
+    private List<MusicaDTO> musicas = new ArrayList<>();
 
     public long getDuracaoTotalMs() { return musicas.stream().mapToLong(MusicaDTO::getDuracaoMs).sum(); }
     public int getQtdFaixas() { return musicas.size(); }

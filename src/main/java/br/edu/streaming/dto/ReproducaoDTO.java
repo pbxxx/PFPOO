@@ -10,7 +10,7 @@ public class ReproducaoDTO {
     private int segundosOuvidos;
     private String dispositivo;
 
-    /** Conta como reprodução completa a partir de 30 s (regra usada pelo Spotify). */
+
     public boolean foiCompleta() { return segundosOuvidos >= 30; }
 
     public long getId() { return id; }

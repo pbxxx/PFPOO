@@ -15,7 +15,8 @@ de reproduções, com persistência em camadas **DTO / DAO / BO** e relatórios 
    Copy-Item src/main/resources/db.properties.example src/main/resources/db.properties
    ```
    O arquivo `db.properties` é local e não deve ser enviado ao Git. Para importar do Spotify,
-   preencha também `spotify.clientId` e `spotify.clientSecret` nesse arquivo.
+   preencha `spotify.clientId`. O `spotify.clientSecret` é usado somente pela importação de catálogo
+   sem login do usuário.
 4. Rodar o menu:
    ```
    mvn compile exec:java
@@ -25,8 +26,23 @@ de reproduções, com persistência em camadas **DTO / DAO / BO** e relatórios 
    Um exemplo pronto está em `docs/relatorio_exemplo.html`.
 
 ## Importar catálogo do Spotify (opcional)
-Preencha `spotify.clientId` e `spotify.clientSecret` em `db.properties` (crie um app em
-developer.spotify.com/dashboard) e use a opção 11 do menu ou `br.edu.streaming.spotify.SpotifyImporter`.
+Crie um app em [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) e configure
+`spotify.clientId` em `db.properties`.
+
+- Opção **11**: busca artistas pelos nomes informados usando Client Credentials; requer também
+  `spotify.clientSecret`.
+- Opção **12**: importa os artistas mais ouvidos da conta Spotify que autorizar o aplicativo.
+  Cadastre no app o Redirect URI `http://127.0.0.1/callback`; o programa usa Authorization Code
+  com PKCE e solicita somente o escopo `user-top-read`. O Spotify abre no navegador para o usuário
+  consentir. Cada artista importado traz até 3 álbuns e suas faixas.
+
+Para criar dados de uso de demonstração vinculados às faixas importadas, execute
+`sql/atividade_spotify.sql` **depois** da opção 12. O script cria 40 usuários (28 Premium e 12 Free),
+assinaturas para os Premium e 4.500 reproduções aleatórias nas músicas do Spotify. Ao executar
+novamente, remove apenas os usuários com e-mail `demo.spotify.*@example.invalid` e recria seus dados;
+o catálogo importado não é apagado. Essa atividade é simulada e não representa o histórico real de
+escuta das contas Spotify.
+
 Desde fev/2026, apps em Development Mode têm restrições (o dono do app precisa de conta Premium, a busca devolve
 no máximo 10 itens e alguns campos, como popularity, não vêm). O importador trata esses campos como opcionais.
 O banco já vem populado pelo `dados.sql`, então a importação não é necessária para a apresentação.
