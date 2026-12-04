@@ -34,8 +34,8 @@ public class Main {
                  3) Assinar plano              9) Relatórios no console
                  4) Cancelar assinatura       10) Gerar relatorio.html (gráficos)
                  5) Buscar músicas            11) Importar catálogo do Spotify
-                 12) Importar artistas mais ouvidos do meu Spotify
-                 6) Registrar reprodução       0) Sair
+                 6) Registrar reprodução      12) Importar artistas mais ouvidos do meu Spotify 
+                 0) Sair
                 """);
             op = lerInt("Opção: ");
             try {

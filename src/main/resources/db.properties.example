@@ -1,5 +1,0 @@
-db.url=jdbc:mysql://localhost:3306/streaming_musical?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo&characterEncoding=UTF-8
-db.user=root
-db.password=
-spotify.clientId=
-spotify.clientSecret=
